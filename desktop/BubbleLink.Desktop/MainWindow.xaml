@@ -1,0 +1,57 @@
+<Window x:Class="BubbleLink.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="BubbleLink" Width="1120" Height="700" Background="#111418" Icon="pack://siteoforigin:,,,/bubblelink.ico">
+    <Grid>
+        <Image x:Name="Preview" Stretch="Uniform" RenderOptions.BitmapScalingMode="Linear" />
+
+        <Grid x:Name="WaitingPanel" VerticalAlignment="Center" HorizontalAlignment="Center" Background="#E6111418">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="40" />
+                <ColumnDefinition Width="380" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="White" CornerRadius="6" Padding="14">
+                <Image x:Name="PairingQr" Width="260" Height="260" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+            </Border>
+
+            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                <TextBlock x:Name="WaitingTitle" Text="Waiting for phone" FontSize="28" Foreground="#E6E8EB" />
+                <TextBlock FontSize="15" Foreground="#B4BCC5" Margin="0,16,0,0" TextWrapping="Wrap" LineHeight="23">
+                    <Run Text="New phone: open BubbleLink, tap" /> <Run Text="Pair" FontWeight="SemiBold" Foreground="#E6E8EB" />
+                    <Run Text="and scan this code." />
+                    <LineBreak />
+                    <Run Text="Paired phone: just tap" /> <Run Text="Start" FontWeight="SemiBold" Foreground="#E6E8EB" /><Run Text="." />
+                    <LineBreak />
+                    <Run Text="Up to 4 phones at once — they're shown side by side or in a grid." />
+                </TextBlock>
+                <TextBlock x:Name="CodeExpiryText" FontSize="13" Foreground="#7D8792" Margin="0,14,0,0" />
+                <TextBlock x:Name="PairedText" FontSize="13" Foreground="#7D8792" Margin="0,6,0,0" TextWrapping="Wrap" />
+                <TextBlock x:Name="ForgetLinkBlock" FontSize="13" Margin="0,4,0,0">
+                    <Hyperlink x:Name="ForgetLink" Foreground="#8FB4E0">Forget paired phones…</Hyperlink>
+                </TextBlock>
+                <TextBlock x:Name="CameraText" FontSize="13" Foreground="#7D8792" Margin="0,6,0,0" TextWrapping="Wrap" />
+                <TextBlock x:Name="NetworkWarning" FontSize="13" Foreground="#FFB347" Margin="0,10,0,0" TextWrapping="Wrap"
+                           Visibility="Collapsed" />
+                <TextBlock FontSize="12" Foreground="#6B7480" Margin="0,10,0,0" TextWrapping="Wrap" LineHeight="18"
+                           Text="Phone can't find this PC? Both must be on the same network. Guest Wi-Fi and routers with 'client/AP isolation' stop devices from seeing each other, and Windows must treat the network as Private." />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel VerticalAlignment="Top" HorizontalAlignment="Right" Margin="12">
+            <Button x:Name="AddPhoneButton" Content="Pair another phone" Visibility="Collapsed"
+                    HorizontalAlignment="Right" Padding="12,6" />
+            <!-- One row per connected phone: its name and the video mode to stream. -->
+            <Border x:Name="PhonesBorder" Margin="0,8,0,0" Padding="10,8" Background="#B0000000" CornerRadius="4"
+                    Visibility="Collapsed">
+                <StackPanel x:Name="PhonesPanel" MinWidth="250" />
+            </Border>
+        </StackPanel>
+
+        <Border VerticalAlignment="Top" HorizontalAlignment="Left" Margin="12" Padding="10,7"
+                Background="#B0000000" CornerRadius="4">
+            <TextBlock x:Name="StatsText" Foreground="#F0F0F0" FontFamily="Consolas" FontSize="13" Text="starting…" />
+        </Border>
+    </Grid>
+</Window>

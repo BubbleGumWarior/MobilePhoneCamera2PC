@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BubbleLink.Core", "BubbleLink.Core\BubbleLink.Core.csproj", "{A4C68FC5-4DED-4AAE-BA6F-6AAC31056A75}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BubbleLink.Desktop", "BubbleLink.Desktop\BubbleLink.Desktop.csproj", "{223A1E52-A983-4D0D-9440-EA0BABB48A66}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BubbleLink.FakePhone", "BubbleLink.FakePhone\BubbleLink.FakePhone.csproj", "{8739FE0B-B1DA-4656-AB64-977828BDD22A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A4C68FC5-4DED-4AAE-BA6F-6AAC31056A75}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{A4C68FC5-4DED-4AAE-BA6F-6AAC31056A75}.Debug|Any CPU.Build.0 = Debug|x64
+		{A4C68FC5-4DED-4AAE-BA6F-6AAC31056A75}.Release|Any CPU.ActiveCfg = Release|x64
+		{A4C68FC5-4DED-4AAE-BA6F-6AAC31056A75}.Release|Any CPU.Build.0 = Release|x64
+		{223A1E52-A983-4D0D-9440-EA0BABB48A66}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{223A1E52-A983-4D0D-9440-EA0BABB48A66}.Debug|Any CPU.Build.0 = Debug|x64
+		{223A1E52-A983-4D0D-9440-EA0BABB48A66}.Release|Any CPU.ActiveCfg = Release|x64
+		{223A1E52-A983-4D0D-9440-EA0BABB48A66}.Release|Any CPU.Build.0 = Release|x64
+		{8739FE0B-B1DA-4656-AB64-977828BDD22A}.Debug|Any CPU.ActiveCfg = Debug|x64
+		{8739FE0B-B1DA-4656-AB64-977828BDD22A}.Debug|Any CPU.Build.0 = Debug|x64
+		{8739FE0B-B1DA-4656-AB64-977828BDD22A}.Release|Any CPU.ActiveCfg = Release|x64
+		{8739FE0B-B1DA-4656-AB64-977828BDD22A}.Release|Any CPU.Build.0 = Release|x64
+	EndGlobalSection
+EndGlobal

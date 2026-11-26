@@ -19,3 +19,9 @@ android/**/build/
 Thumbs.db
 .DS_Store
 .idea/
+
+# Release outputs and signing secrets
+dist/
+android/keystore.properties
+*.jks
+*.keystore

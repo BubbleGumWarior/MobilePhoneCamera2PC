@@ -1,11 +1,11 @@
-// Advertises the PhoneCam service on the local network via mDNS/DNS-SD, using Windows' own
-// responder (DnsServiceRegister, Windows 10+). Phones browse for _phonecam._tcp.
+// Advertises the BubbleLink service on the local network via mDNS/DNS-SD, using Windows' own
+// responder (DnsServiceRegister, Windows 10+). Phones browse for _bubblelink._tcp.
 #include <windows.h>
 #include <windns.h>
 
 #include <string>
 
-#include "phonecam_native.h"
+#include "bubblelink_native.h"
 
 struct PcnMdns {
     PDNS_SERVICE_INSTANCE instance = nullptr;
@@ -40,7 +40,7 @@ PCN_API HRESULT __stdcall pcn_mdns_register(const wchar_t* instanceName, uint16_
     DWORD hostLen = ARRAYSIZE(host);
     if (!GetComputerNameExW(ComputerNameDnsHostname, host, &hostLen)) return HRESULT_FROM_WIN32(GetLastError());
 
-    const std::wstring service = std::wstring(instanceName) + L"._phonecam._tcp.local";
+    const std::wstring service = std::wstring(instanceName) + L"._bubblelink._tcp.local";
     const std::wstring hostName = std::wstring(host) + L".local";
     PCWSTR keys[] = {L"id", L"v"};
     PCWSTR values[] = {serverId, L"2"};

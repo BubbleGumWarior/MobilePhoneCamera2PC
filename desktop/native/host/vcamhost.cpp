@@ -1,8 +1,9 @@
-// vcamhost: developer tool for the PhoneCam virtual camera.
+// vcamhost: developer tool for the BubbleLink virtual camera.
 //
-//   vcamhost start [--feed] [--seconds N]   create the "PhoneCam" camera (lives while this runs);
+//   vcamhost start [--feed] [--seconds N]   create the "BubbleLink" camera (lives while this runs);
 //                                            --feed also publishes a test feed via shared memory
-//   vcamhost capture <outdir> [--frames N]  open "PhoneCam" like a normal app would, measure fps,
+//   vcamhost capture <outdir> [--frames N] [--format WxH@FPS]
+//                                            open "BubbleLink" like a normal app would, measure fps,
 //                                            save the last frame as capture.bmp
 //   vcamhost selftest <dll> <outdir>        load the DLL in-process (no registration needed),
 //                                            pull frames through a source reader, test the feed path
@@ -22,10 +23,10 @@
 #include <vector>
 
 #include "nv12_draw.h"
-#include "phonecam_shared.h"
+#include "bubblelink_shared.h"
 
 using Microsoft::WRL::ComPtr;
-using namespace phonecam;
+using namespace bubblelink;
 
 #define CHECK(expr)                                                                         \
     do {                                                                                    \
@@ -39,6 +40,8 @@ using namespace phonecam;
 namespace {
 
 std::atomic<bool> g_stop{false};
+// The test feed publishes 1080p30 frames.
+constexpr uint32_t kWidth = 1920, kHeight = 1080, kFps = 30, kFrameBytes = kWidth * kHeight * 3 / 2;
 constexpr DWORD kFirstVideo = static_cast<DWORD>(MF_SOURCE_READER_FIRST_VIDEO_STREAM);
 
 BOOL WINAPI OnCtrl(DWORD) {
@@ -90,7 +93,7 @@ void FeedLoop(std::atomic<bool>& stop, bool verbose) {
             if (verbose) wprintf(L"feed: connected to shared memory\n");
         }
         DrawHostFrame(frame, n++);
-        PublishFrame(header, frame.data());
+        PublishFrame(header, frame.data(), kWidth, kHeight);
         if (verbose && n % 150 == 0)
             wprintf(L"feed: written %lld, camera read %lld\n", header->framesWritten, header->framesRead);
         next += std::chrono::microseconds(1'000'000 / kFps);
@@ -224,7 +227,24 @@ int CmdStart(bool feed, int seconds) {
     return 0;
 }
 
-int CmdCapture(const std::wstring& outDir, int frames) {
+// Picks the camera's native media type matching WxH@FPS (as an app's format menu would).
+int SelectNativeFormat(IMFSourceReader* reader, UINT32 wantW, UINT32 wantH, UINT32 wantFps) {
+    for (DWORD i = 0;; ++i) {
+        ComPtr<IMFMediaType> type;
+        if (FAILED(reader->GetNativeMediaType(kFirstVideo, i, &type))) break;
+        UINT32 w = 0, h = 0, num = 0, den = 1;
+        MFGetAttributeSize(type.Get(), MF_MT_FRAME_SIZE, &w, &h);
+        MFGetAttributeRatio(type.Get(), MF_MT_FRAME_RATE, &num, &den);
+        if (w == wantW && h == wantH && den && num / den == wantFps) {
+            CHECK(reader->SetCurrentMediaType(kFirstVideo, nullptr, type.Get()));
+            return 0;
+        }
+    }
+    fwprintf(stderr, L"camera doesn't offer %ux%u@%u\n", wantW, wantH, wantFps);
+    return 1;
+}
+
+int CmdCapture(const std::wstring& outDir, int frames, UINT32 fw, UINT32 fh, UINT32 ffps, bool shared) {
     ComPtr<IMFAttributes> query;
     CHECK(MFCreateAttributes(&query, 1));
     CHECK(query->SetGUID(MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE, MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_GUID));
@@ -259,7 +279,16 @@ int CmdCapture(const std::wstring& outDir, int frames) {
     ComPtr<IMFSourceReader> reader;
     CHECK(MFCreateSourceReaderFromMediaSource(source.Get(), readerAttrs.Get(), &reader));
     UINT32 w = 0, h = 0;
-    if (ConfigureReaderNv12(reader.Get(), &w, &h)) return 1;
+    if (shared) {
+        // Like a second app joining a camera that's already running: don't change its format.
+        ComPtr<IMFMediaType> current;
+        CHECK(reader->GetCurrentMediaType(kFirstVideo, &current));
+        CHECK(MFGetAttributeSize(current.Get(), MF_MT_FRAME_SIZE, &w, &h));
+        wprintf(L"reader format (shared, unchanged): %ux%u\n", w, h);
+    } else {
+        if (fw && SelectNativeFormat(reader.Get(), fw, fh, ffps)) return 1;
+        if (ConfigureReaderNv12(reader.Get(), &w, &h)) return 1;
+    }
 
     std::vector<uint8_t> last;
     if (ReadFrames(reader.Get(), frames, w, h, last, L"capture")) return 1;
@@ -285,7 +314,7 @@ int CmdSelfTest(const std::wstring& dllPath, const std::wstring& outDir) {
 
     {
         ComPtr<IClassFactory> factory;
-        CHECK(getClassObject(CLSID_PhoneCamSource, IID_PPV_ARGS(&factory)));
+        CHECK(getClassObject(CLSID_BubbleLinkSource, IID_PPV_ARGS(&factory)));
         ComPtr<IMFActivate> activate;
         CHECK(factory->CreateInstance(nullptr, IID_PPV_ARGS(&activate)));
         ComPtr<IMFMediaSource> source;
@@ -327,7 +356,7 @@ void Usage() {
     fwprintf(stderr,
              L"usage:\n"
              L"  vcamhost start [--feed] [--seconds N]\n"
-             L"  vcamhost capture <outdir> [--frames N]\n"
+             L"  vcamhost capture <outdir> [--frames N] [--format WxH@FPS]\n"
              L"  vcamhost selftest <dll> <outdir>\n");
 }
 
@@ -356,9 +385,14 @@ int wmain(int argc, wchar_t** argv) {
         rc = CmdStart(feed, seconds);
     } else if (cmd == L"capture" && argc >= 3) {
         int frames = 90;
-        for (int i = 3; i < argc; ++i)
+        UINT32 fw = 0, fh = 0, ffps = 0;
+        bool shared = false;
+        for (int i = 3; i < argc; ++i) {
             if (wcscmp(argv[i], L"--frames") == 0 && i + 1 < argc) frames = _wtoi(argv[++i]);
-        rc = CmdCapture(argv[2], frames);
+            else if (wcscmp(argv[i], L"--format") == 0 && i + 1 < argc) swscanf_s(argv[++i], L"%ux%u@%u", &fw, &fh, &ffps);
+            else if (wcscmp(argv[i], L"--shared") == 0) shared = true;
+        }
+        rc = CmdCapture(argv[2], frames, fw, fh, ffps, shared);
     } else if (cmd == L"selftest" && argc >= 4) {
         rc = CmdSelfTest(argv[2], argv[3]);
     } else {

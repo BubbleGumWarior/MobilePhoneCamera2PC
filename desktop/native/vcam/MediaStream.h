@@ -13,7 +13,12 @@
 // answers each request at the configured frame rate with an NV12 sample.
 class MediaStream final : public IMFMediaStream2, public IKsControl {
 public:
-    static HRESULT CreateMediaType(IMFMediaType** type);
+    struct Format {
+        UINT32 width, height, fps;
+    };
+    static const Format kFormats[];
+    static const size_t kFormatCount;
+    static HRESULT CreateMediaType(const Format& format, IMFMediaType** type);
 
     HRESULT Initialize(IMFMediaSource* source, DWORD streamId);
     HRESULT Start(IMFMediaType* type);
@@ -51,7 +56,7 @@ public:
 
 private:
     void WorkerLoop();
-    HRESULT CreateSample(IUnknown* token, IMFSample** sample);
+    HRESULT CreateSample(IUnknown* token, const Format& format, IMFSample** sample);
 
     std::atomic<ULONG> m_refs{1};
     DllRef m_dllRef;
@@ -68,6 +73,7 @@ private:
     std::deque<ComPtr<IUnknown>> m_tokens;
     std::thread m_worker;
     std::chrono::steady_clock::time_point m_nextFrame;
+    Format m_format{1920, 1080, 30};
 
     FrameSource m_frames;  // only touched by the worker thread
 };

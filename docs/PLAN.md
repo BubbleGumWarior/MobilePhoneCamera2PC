@@ -1,4 +1,4 @@
-# PhoneCam — Android phone as a wireless Windows webcam (LAN only)
+# BubbleLink — Android phone as a wireless Windows webcam (LAN only)
 
 ## Decisions (v1)
 
@@ -6,7 +6,7 @@
 |---|---|
 | Phone | Android only — Kotlin, CameraX, MediaCodec |
 | PC | Windows 11 only (needs the `MFCreateVirtualCamera` API, build 22000+) |
-| How Windows sees it | A real webcam ("PhoneCam") usable in Zoom, Teams, Discord, OBS, browsers, Camera app |
+| How Windows sees it | A real webcam ("BubbleLink") usable in Zoom, Teams, Discord, OBS, browsers, Camera app |
 | Audio | Out of scope for v1 (video only) |
 | Desktop language | C# / .NET 8 (WPF) + a small C++ DLL for the virtual camera source |
 | Network | Same LAN only. No cloud, relay, STUN/TURN or internet dependency |
@@ -16,7 +16,7 @@
 ```
  ANDROID PHONE                                  WINDOWS 11 PC
 ┌───────────────────────────┐                 ┌──────────────────────────────────────────┐
-│ CameraX (front/back)      │                 │ PhoneCam.Desktop (C#, tray app)           │
+│ CameraX (front/back)      │                 │ BubbleLink.Desktop (C#, tray app)           │
 │   │ Surface               │                 │   Discovery (mDNS advertise)              │
 │   ▼                       │   TLS 1.3/TCP   │   Connection server (TLS, pinned certs)   │
 │ MediaCodec H.264 encoder ─┼────────────────►│   H.264 decode (Media Foundation, HW)     │
@@ -53,9 +53,9 @@ finds it and connects. This lets Windows Firewall enforce "local subnet only" on
 - **UI:** paired PCs list, Start/Stop, camera/resolution/fps/bitrate, live stats (fps, bitrate, battery
   temperature).
 
-### 2. Desktop app (`desktop/PhoneCam.Desktop`, `desktop/PhoneCam.Core`)
+### 2. Desktop app (`desktop/BubbleLink.Desktop`, `desktop/BubbleLink.Core`)
 - **Tray app** that starts with Windows; window shows preview, connection status, settings, paired phones.
-- **Discovery:** advertise `_phonecam._tcp.local` via mDNS (fallback: show IP:port in the QR / for manual
+- **Discovery:** advertise `_bubblelink._tcp.local` via mDNS (fallback: show IP:port in the QR / for manual
   entry, since some routers block mDNS).
 - **Server:** TCP listener → `SslStream` (TLS 1.3) with a self-signed certificate generated on first run.
 - **Decode:** Media Foundation H.264 decoder MFT (hardware DXVA, `CODECAPI_AVLowLatencyMode` on), via
@@ -68,7 +68,7 @@ finds it and connects. This lets Windows Firewall enforce "local subnet only" on
 ### 3. Virtual camera source (`desktop/vcam`, C++)
 - COM DLL implementing `IMFMediaSource` / `IMFMediaStream` (+ `IKsControl` stub), registered in HKLM.
 - Desktop app calls `MFCreateVirtualCamera` (lifetime `System`, so the device persists across app restarts)
-  pointing at the DLL's CLSID → "PhoneCam" appears as a camera.
+  pointing at the DLL's CLSID → "BubbleLink" appears as a camera.
 - The DLL runs **inside the Frame Server service (Local Service account), not in our app**, so frames
   must cross a process/session boundary. Plan: the DLL (which has `SeCreateGlobalPrivilege`) creates a
   `Global\` shared-memory section + event with a DACL that lets the interactive user write; the desktop
@@ -92,7 +92,7 @@ finds it and connects. This lets Windows Firewall enforce "local subnet only" on
 6. **Pairing + TLS** so another device on the same Wi-Fi can't connect or sniff the video.
 
 ## Pairing and security
-- First run, the PC shows a **QR code**: `phonecam://pair?host=<ip>&port=<port>&fp=<cert-sha256>&code=<one-time-token>`.
+- First run, the PC shows a **QR code**: `bubblelink://pair?host=<ip>&port=<port>&fp=<cert-sha256>&code=<one-time-token>`.
 - Phone scans it, connects with TLS, pins the PC's certificate fingerprint, presents the one-time token, and
   the PC stores the phone's own certificate fingerprint. After that both sides pin each other (mutual TLS).
 - Later sessions: phone finds the PC by mDNS (matching pinned fingerprint), connects — no QR needed.
@@ -122,10 +122,10 @@ on a LAN; if Wi-Fi latency spikes are a problem, move video to UDP/RTP with keyf
 ```
 android/                 Kotlin app (Gradle)
 desktop/
-  PhoneCam.sln
-  PhoneCam.Desktop/      WPF tray app (UI, pairing, settings)
-  PhoneCam.Core/         protocol, discovery, TLS server, decoder, shared-memory writer
-  PhoneCam.Core.Tests/
+  BubbleLink.sln
+  BubbleLink.Desktop/      WPF tray app (UI, pairing, settings)
+  BubbleLink.Core/         protocol, discovery, TLS server, decoder, shared-memory writer
+  BubbleLink.Core.Tests/
   native/                C++: vcam/ (camera DLL), media/ (decoder + camera feed), host/ (vcamhost tool)
 protocol/PROTOCOL.md     wire format spec
 installer/               Inno Setup script
@@ -133,18 +133,18 @@ docs/PLAN.md             this file
 ```
 
 ## Milestones (riskiest first)
-1. **Virtual camera spike** — vcam.dll generating a test pattern; "PhoneCam" shows in the Windows Camera
+1. **Virtual camera spike** — vcam.dll generating a test pattern; "BubbleLink" shows in the Windows Camera
    app, a browser, Zoom/Teams/Discord and OBS. Settles the shared-memory/permissions question.
    *Done (2026-11-26):* frames from a normal user process reach apps through Frame Server at 30 fps via the
-   `Global\` section the DLL creates. Windows lists the device as "PhoneCam (Windows Virtual Camera)".
+   `Global\` section the DLL creates. Windows lists the device as "BubbleLink (Windows Virtual Camera)".
    Tools: `desktop/native/build.ps1`, `install.ps1`, `vcamhost start|capture|selftest`.
 2. **Raw pipeline** — Android: CameraX → H.264 → TCP to a hard-coded IP. PC: console/WPF app receives,
    decodes, shows in a window. Measure latency.
    *Done (2026-11-26):* Camera2 (not CameraX: it needs two outputs, preview + encoder) → MediaCodec
-   H.264 → TCP 47800. PC decodes with the MS H.264 MFT in `PhoneCamNative.dll` and previews in WPF.
+   H.264 → TCP 47800. PC decodes with the MS H.264 MFT in `BubbleLinkNative.dll` and previews in WPF.
    Samsung SM-S731B on Wi-Fi: 1080p, ~30 fps, ~8 Mbit/s, RTT 5–25 ms. Gotcha: encoder timestamps may be
    on CLOCK_MONOTONIC even when the camera reports REALTIME, so the phone picks the clock from the first frame.
-   `PhoneCam.FakePhone` streams an .h264 file over the same protocol for PC-only testing.
+   `BubbleLink.FakePhone` streams an .h264 file over the same protocol for PC-only testing.
 3. **Bridge** — decoded frames → shared memory → vcam.dll. Phone video now appears as a webcam. Placeholder
    frame when disconnected.
    *Done (2026-11-26), built with milestone 2:* `pcn_camfeed_publish` letterbox-scales to 1080p and publishes.
@@ -172,6 +172,43 @@ docs/PLAN.md             this file
    encoder output), network + PC decode ~15 ms. Further gains would have to come from the phone side
    (60 fps, vendor low-latency encoder keys).
 6. **Packaging** — installer, COM registration, firewall rule, autostart, signed APK.
+   *Done (2026-11-26), v1.0.0:* `release.ps1` builds `dist\BubbleLink-Setup-<v>.exe` (Inno Setup; self-contained
+   .NET app, camera DLL registered, firewall rule "BubbleLink (local network only)" TCP 47800 LocalSubnet/Private,
+   optional sign-in autostart with `--minimized`) and `dist\BubbleLink-<v>.apk` (release key in
+   `%USERPROFILE%\.bubblelink`, referenced by gitignored `android\keystore.properties`). Desktop app is a
+   single-instance tray app (closing hides; Quit removes the camera) with "Forget paired phones".
+   Install → uninstall → reinstall verified on this PC. Gotcha: Frame Server keeps the camera DLL loaded, so
+   setup stops the `FrameServer` service first and clears any delete-at-reboot an older uninstall queued
+   (otherwise Inno demands a restart, or the reboot deletes the new DLL). Uninstall may leave the unregistered
+   DLL file behind if a camera app still holds it; harmless, overwritten on reinstall.
+   Not done: code signing of the installer/exe (SmartScreen will warn), remote controls from the PC, 60 fps.
+
+### v1.1 (2026-11-26)
+* **Modes up to 4K / 120 fps.** Phone detects resolution x fps combinations its camera (normal or
+  constrained high-speed session) and hardware encoders support; H.264 up to 1080p60, HEVC above when the
+  PC reports it (`CAPABILITIES`). Settings panel: resolution, fps, exposure (auto+EV or manual ISO/shutter),
+  white balance (presets + lock); high-speed mode limits controls to EV and locks (Android restriction).
+* **PC decoding.** Starts on the CPU (fastest at <=1080p, no added delay); switches to the GPU when the CPU
+  needs >75% of the frame interval, and back if that's slower. GPU readback is pipelined (+1 frame):
+  measured on Ryzen 7 7700 + RX 6900 XT, 4K60 HEVC went from 32 fps (blocking readback, 23 ms wait/frame) to
+  a steady 60 fps at 9 ms/frame, ~27 ms latency; 1080p120 H.264 on the CPU: 120 fps, ~4 ms.
+* **Virtual camera** offers 1080p/720p/1440p/4K/360p at 30/60; frames cross in two shared-memory slots
+  (fixes placeholder flashes seen at 4K60 with one slot) and the camera repeats the last good frame on a
+  missed read.
+* **Multiple phones:** up to 4 (each tile still >= 960x540 at 1080p; ~30–60 Mbit/s total Wi-Fi; four decodes
+  are cheap). Auto layout side by side / two-over-one / 2x2 at 60 fps, 4K canvas once any phone sends
+  >=1440p. Verified with four fake phones at once (1080p30, 1080p120, 1080p30, 4K60 HEVC) and a fifth refused.
+
+### v1.2 (2026-11-26) — plan audit and store readiness
+* Gaps against the product plan closed: manual focus distance; choosing each phone's mode from the PC
+  (`MODES`/`SET_MODE`); virtual camera formats 1080p120/720p120 (Frame Server pacing needed a
+  high-resolution waitable timer: 70 → 120.2 fps); troubleshooting messages (phone checklist, PC guest-Wi-Fi
+  help and Windows "Public network" warning).
+* Verified on this PC: Edge `getUserMedia` 1080p 30.3 fps live; PC mode picker → phone request; phone
+  drop/reconnect while an app is reading. A second app on the camera is refused by Windows unless its
+  multi-app camera setting is on (same for every camera).
+* Play: targets API 36 (required since 31 Aug 2026), AGP 8.13.2 / Gradle 8.14.3, edge-to-edge insets, `.aab`
+  output. See `docs/DEPLOYMENT.md`.
 
 ## Later / out of scope for v1
 - Phone microphone as a Windows microphone (needs a virtual audio driver)

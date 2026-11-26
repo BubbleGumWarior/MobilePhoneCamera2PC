@@ -6,7 +6,7 @@
 #include <mutex>
 
 // The virtual camera's media source. Windows Frame Server loads it (via Activator) and
-// shares it between every app that opens the "PhoneCam" camera.
+// shares it between every app that opens the "BubbleLink" camera.
 class MediaSource final : public IMFMediaSourceEx, public IMFGetService, public IKsControl {
 public:
     HRESULT Initialize(IMFAttributes* activatorAttributes);

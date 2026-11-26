@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PhoneCam"
+rootProject.name = "BubbleLink"
 include(":app")

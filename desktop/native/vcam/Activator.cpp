@@ -1,12 +1,12 @@
 #include "Activator.h"
 
-#include "phonecam_shared.h"
+#include "bubblelink_shared.h"
 
 HRESULT Activator::Initialize() {
     RETURN_IF_FAILED(MFCreateAttributes(&m_attrs, 4));
     // Lets apps see this camera alongside physical ones (same as Microsoft's sample).
     RETURN_IF_FAILED(m_attrs->SetUINT32(MF_VIRTUALCAMERA_PROVIDE_ASSOCIATED_CAMERA_SOURCES, 1));
-    RETURN_IF_FAILED(m_attrs->SetGUID(MFT_TRANSFORM_CLSID_Attribute, phonecam::CLSID_PhoneCamSource));
+    RETURN_IF_FAILED(m_attrs->SetGUID(MFT_TRANSFORM_CLSID_Attribute, bubblelink::CLSID_BubbleLinkSource));
     return S_OK;
 }
 

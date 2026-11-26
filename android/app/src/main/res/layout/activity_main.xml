@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#000000">
@@ -22,6 +23,24 @@
         android:text="Not streaming"
         android:textColor="#FFFFFF"
         android:textSize="13sp" />
+
+    <!-- Settings: resolution, frame rate, exposure, white balance (filled in by SettingsPanel). -->
+    <ScrollView
+        android:id="@+id/settingsPanel"
+        android:layout_width="360dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:layout_marginBottom="64dp"
+        android:background="#EE181E28"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/settingsContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp" />
+    </ScrollView>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -56,11 +75,11 @@
             android:text="Back" />
 
         <Button
-            android:id="@+id/quality"
+            android:id="@+id/settings"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="1080p" />
+            android:text="Settings" />
 
         <Button
             android:id="@+id/torch"

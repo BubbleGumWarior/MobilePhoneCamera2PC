@@ -1,5 +1,5 @@
 # Development stand-in for the real installer (milestone 6).
-# Copies PhoneCamVCam.dll to "C:\Program Files\PhoneCam" and registers it machine-wide,
+# Copies BubbleLinkVCam.dll to "C:\Program Files\BubbleLink" and registers it machine-wide,
 # which Windows Frame Server needs in order to load the camera. Asks for elevation (UAC).
 #
 #   .\install.ps1              install / update
@@ -7,7 +7,7 @@
 param([switch]$Uninstall)
 $ErrorActionPreference = "Stop"
 
-$log = Join-Path $env:TEMP "phonecam-install.log"
+$log = Join-Path $env:TEMP "bubblelink-install.log"
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Remove-Item $log -ErrorAction SilentlyContinue
@@ -20,8 +20,8 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 
 function Log($msg) { $msg | Tee-Object -FilePath $log -Append }
 
-$dest = Join-Path $env:ProgramFiles "PhoneCam"
-$dll = Join-Path $dest "PhoneCamVCam.dll"
+$dest = Join-Path $env:ProgramFiles "BubbleLink"
+$dll = Join-Path $dest "BubbleLinkVCam.dll"
 try {
     if ($Uninstall) {
         if (Test-Path $dll) {
@@ -33,16 +33,16 @@ try {
         exit 0
     }
 
-    $src = Join-Path $PSScriptRoot "build\Release\PhoneCamVCam.dll"
+    $src = Join-Path $PSScriptRoot "build\Release\BubbleLinkVCam.dll"
     if (-not (Test-Path $src)) { throw "Build first: $src not found" }
     New-Item -ItemType Directory -Force $dest | Out-Null
     try { Copy-Item $src $dll -Force }
-    catch { throw "Could not replace $dll - close any app using the PhoneCam camera and retry. ($_)" }
+    catch { throw "Could not replace $dll - close any app using the BubbleLink camera and retry. ($_)" }
     Log "copied DLL to $dll"
 
     $p = Start-Process regsvr32.exe -ArgumentList "/s `"$dll`"" -Wait -PassThru
     if ($p.ExitCode -ne 0) { throw "regsvr32 failed with exit code $($p.ExitCode)" }
-    Log "registered CLSID {44E3096D-856C-42DD-9F9D-4C51000F6B04}"
+    Log "registered CLSID {1073CFB4-790E-4A97-9389-B6FD0750A4FE}"
     exit 0
 }
 catch {

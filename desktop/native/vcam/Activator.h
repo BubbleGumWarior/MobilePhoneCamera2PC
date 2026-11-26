@@ -5,7 +5,7 @@
 
 #include <mutex>
 
-// What CoCreateInstance(CLSID_PhoneCamSource) returns. Frame Server calls ActivateObject()
+// What CoCreateInstance(CLSID_BubbleLinkSource) returns. Frame Server calls ActivateObject()
 // to get the media source. IMFAttributes calls are forwarded to an inner attribute store.
 class Activator final : public IMFActivate {
 public:

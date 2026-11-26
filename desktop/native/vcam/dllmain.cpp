@@ -1,8 +1,8 @@
-// COM server entry points for PhoneCamVCam.dll.
+// COM server entry points for BubbleLinkVCam.dll.
 #include <initguid.h>  // define (selectany) the MF/KS GUIDs used by this DLL in this one unit
 
 #include "Activator.h"
-#include "phonecam_shared.h"
+#include "bubblelink_shared.h"
 
 #include <string>
 
@@ -50,7 +50,7 @@ private:
     DllRef m_dllRef;
 };
 
-std::wstring ClsidKeyPath() { return std::wstring(L"SOFTWARE\\Classes\\CLSID\\") + phonecam::kClsidString; }
+std::wstring ClsidKeyPath() { return std::wstring(L"SOFTWARE\\Classes\\CLSID\\") + bubblelink::kClsidString; }
 
 HRESULT SetRegString(HKEY key, const wchar_t* name, const std::wstring& value) {
     LSTATUS s = RegSetValueExW(key, name, 0, REG_SZ, reinterpret_cast<const BYTE*>(value.c_str()),
@@ -71,7 +71,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
 STDAPI DllGetClassObject(REFCLSID clsid, REFIID riid, void** ppv) {
     if (!ppv) return E_POINTER;
     *ppv = nullptr;
-    if (clsid != phonecam::CLSID_PhoneCamSource) return CLASS_E_CLASSNOTAVAILABLE;
+    if (clsid != bubblelink::CLSID_BubbleLinkSource) return CLASS_E_CLASSNOTAVAILABLE;
     ComPtr<ClassFactory> factory;
     factory.Attach(new (std::nothrow) ClassFactory());
     if (!factory) return E_OUTOFMEMORY;
@@ -91,7 +91,7 @@ STDAPI DllRegisterServer() {
     LSTATUS s = RegCreateKeyExW(HKEY_LOCAL_MACHINE, ClsidKeyPath().c_str(), 0, nullptr, 0, KEY_WRITE, nullptr,
                                 &clsidKey, nullptr);
     if (s != ERROR_SUCCESS) return HRESULT_FROM_WIN32(s);
-    HRESULT hr = SetRegString(clsidKey, nullptr, L"PhoneCam Virtual Camera Source");
+    HRESULT hr = SetRegString(clsidKey, nullptr, L"BubbleLink Virtual Camera Source");
     if (SUCCEEDED(hr)) {
         s = RegCreateKeyExW(clsidKey, L"InprocServer32", 0, nullptr, 0, KEY_WRITE, nullptr, &inproc, nullptr);
         hr = HRESULT_FROM_WIN32(s);

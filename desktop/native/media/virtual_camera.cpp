@@ -1,12 +1,12 @@
-// Creates/removes the "PhoneCam" virtual camera device. Session lifetime: the camera exists
+// Creates/removes the "BubbleLink" virtual camera device. Session lifetime: the camera exists
 // while the desktop app runs, and Windows removes it if the app exits or crashes.
 #include <windows.h>
 #include <mfapi.h>
 #include <mfvirtualcamera.h>
 #include <wrl/client.h>
 
-#include "phonecam_native.h"
-#include "phonecam_shared.h"
+#include "bubblelink_native.h"
+#include "bubblelink_shared.h"
 
 using Microsoft::WRL::ComPtr;
 
@@ -25,8 +25,8 @@ PCN_API HRESULT __stdcall pcn_vcam_create(PcnVirtualCamera** out) {
     if (SUCCEEDED(hr)) {
         vc->mfStarted = true;
         hr = MFCreateVirtualCamera(MFVirtualCameraType_SoftwareCameraSource, MFVirtualCameraLifetime_Session,
-                                   MFVirtualCameraAccess_CurrentUser, phonecam::kFriendlyName,
-                                   phonecam::kClsidString, nullptr, 0, &vc->camera);
+                                   MFVirtualCameraAccess_CurrentUser, bubblelink::kFriendlyName,
+                                   bubblelink::kClsidString, nullptr, 0, &vc->camera);
     }
     if (SUCCEEDED(hr)) hr = vc->camera->Start(nullptr);
     if (FAILED(hr)) {

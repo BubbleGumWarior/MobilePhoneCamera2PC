@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive-icon layer (108dp). The artwork (assets/build-icons.py -> drawable-nodpi/ic_launcher_art.png)
+     fills exactly the inner 72dp that launchers show, so circle, squircle and rounded-square masks never
+     clip the bubble. The navy behind it only shows during the launcher's parallax/zoom animations. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/ic_launcher_background" />
+    <item
+        android:bottom="18dp"
+        android:drawable="@drawable/ic_launcher_art"
+        android:left="18dp"
+        android:right="18dp"
+        android:top="18dp" />
+</layer-list>

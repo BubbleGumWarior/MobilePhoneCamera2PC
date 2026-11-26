@@ -1,4 +1,4 @@
-LIBRARY PhoneCamVCam
+LIBRARY BubbleLinkVCam
 EXPORTS
     DllGetClassObject   PRIVATE
     DllCanUnloadNow     PRIVATE

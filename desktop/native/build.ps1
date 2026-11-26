@@ -1,4 +1,4 @@
-# Builds PhoneCamVCam.dll and vcamhost.exe (Release, x64) with the Visual Studio 2022 toolchain.
+# Builds BubbleLinkVCam.dll and vcamhost.exe (Release, x64) with the Visual Studio 2022 toolchain.
 param([string]$Config = "Release")
 $ErrorActionPreference = "Stop"
 
