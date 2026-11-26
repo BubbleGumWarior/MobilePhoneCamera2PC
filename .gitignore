@@ -1,0 +1,21 @@
+# Native build output
+desktop/native/build/
+*.bmp
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Android / Gradle
+.gradle/
+local.properties
+android/**/build/
+*.apk
+*.aab
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.idea/

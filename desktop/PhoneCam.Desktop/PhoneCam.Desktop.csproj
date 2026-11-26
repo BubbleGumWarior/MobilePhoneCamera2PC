@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>PhoneCam</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PhoneCam.Core\PhoneCam.Core.csproj" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+  </ItemGroup>
+
+  <!-- Built by desktop/native/build.ps1 -->
+  <ItemGroup>
+    <None Include="..\native\build\Release\PhoneCamNative.dll" Link="PhoneCamNative.dll"
+          CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\native\build\Release\PhoneCamNative.dll')" />
+  </ItemGroup>
+
+</Project>
